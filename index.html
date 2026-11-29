@@ -90,6 +90,12 @@ h1{font:800 22px var(--disp);margin:0;letter-spacing:-.01em}
 .login h1{margin-bottom:4px}.login p{color:var(--ink2);margin:0 0 16px}
 .link{border:0;background:none;color:var(--acc-t);cursor:pointer;padding:0;text-decoration:underline}
 .msg{font-size:14px;color:var(--ink2);min-height:20px;margin-top:8px}
+.alca{border:0;background:none;color:#b5b5b2;cursor:grab;padding:4px 2px;margin-left:-6px;font-size:16px;line-height:1;touch-action:none;letter-spacing:-3px}
+.alca:hover{color:var(--ink2)}
+.col.alvo{outline:2px dashed var(--acc);outline-offset:-2px;background:var(--acc-soft)}
+.row.arrastando{opacity:.35}
+.fant{position:fixed;z-index:30;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:600;font-size:14px;transform:translate(-50%,-120%);white-space:nowrap}
+body.drag{user-select:none;-webkit-user-select:none;cursor:grabbing}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
 .hist td,.hist th{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -193,16 +199,16 @@ function telaMes(){
     h+=`<div class="col"><button class="addrow" style="border-top:0" data-novo="${tipo}">+ ${tipo==='entra'?'Nova entrada':'Novo gasto'} em outra categoria</button></div></div>`;
   }
   h+=`<div class="bar"><button class="btn" data-act="completar">Puxar contas fixas que faltam</button></div>
-  <p class="note">Quadrado = já entrou ou já paguei. Toque no nome de qualquer conta para mudar valor, nome, dia, categoria ou excluir.</p>`;
+  <p class="note">Quadrado = já entrou ou já paguei. Segure o ⋮⋮ e arraste para mudar de categoria. Toque no nome de qualquer conta para mudar valor, nome, dia, categoria ou excluir.</p>`;
   return h;
 }
 function coluna(cat,its,mm,tipo){
   its=its.slice().sort((a,b)=>(a.feito-b.feito)||(a.dia||1)-(b.dia||1)||a.nome.localeCompare(b.nome));
   const tot=its.reduce((s,i)=>s+(+i.valor||0),0),ok=its.filter(i=>i.feito).length;
-  let h=`<div class="col ${ok===its.length?'ok':''}"><h3><span class="t">${esc(cat)}</span><span class="v">${brl(tot)}</span></h3><div class="prog">${ok} de ${its.length} ${tipo==='entra'?'recebidas':'pagas'}</div>`;
+  let h=`<div class="col ${ok===its.length?'ok':''}" data-dropcat="${esc(cat)}" data-tipo="${tipo}"><h3><span class="t">${esc(cat)}</span><span class="v">${brl(tot)}</span></h3><div class="prog">${ok} de ${its.length} ${tipo==='entra'?'recebidas':'pagas'}</div>`;
   for(const i of its){
     let espera='';if(i.espera&&!i.feito){const cli=mm.itens.find(x=>x.fixa===i.espera);if(cli&&!cli.feito)espera=`<span class="tag esp">espera ${esc(cli.nome.replace(/\s*\(.*\)/,''))}</span>`}
-    h+=`<div class="row ${i.feito?'done':''}"><button class="chk ${i.feito?'on':''}" data-chk="${i.id}" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"></button>
+    h+=`<div class="row ${i.feito?'done':''}"><button class="alca" data-drag="${i.id}" data-modo="mes" aria-label="Arrastar ${esc(i.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="chk ${i.feito?'on':''}" data-chk="${i.id}" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"></button>
       <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${espera}</span></span>
       <span class="val">${fmt(i.valor)}</span><span class="pen">✎</span></button></div>`;
   }
@@ -213,8 +219,8 @@ function telaFixas(){
   for(const[tipo,tit]of[['entra','Entradas fixas'],['sai','Gastos fixos']]){
     const g=agrupar(fx.filter(f=>f.ativo!==false),tipo);const tot=fx.filter(f=>f.tipo===tipo&&f.ativo!==false).reduce((s,f)=>s+(+f.valor||0),0);
     h+=`<div class="lado"><h2>${tit}</h2><span>${brl(tot)} por mês</span></div><div class="grid">`;
-    h+=g.map(([c,its])=>`<div class="col"><h3><span class="t">${esc(c)}</span><span class="v">${brl(its.reduce((s,f)=>s+(+f.valor||0),0))}</span></h3>`+
-      its.sort((a,b)=>(a.dia||1)-(b.dia||1)).map(f=>`<div class="row"><button class="ed" data-edfx="${f.id}"><span class="nm"><div>${esc(f.nome)}</div><span class="meta"><span>dia ${f.dia||1}</span><span class="tag ${f.onde==='empresa'?'emp':'pes'}">${f.onde==='empresa'?'Empresa':'Pessoal'}</span>${f.ate?`<span>até ${nomeMes(f.ate)}</span>`:''}</span></span><span class="val">${fmt(f.valor)}</span><span class="pen">✎</span></button></div>`).join('')+
+    h+=g.map(([c,its])=>`<div class="col" data-dropcat="${esc(c)}" data-tipo="${tipo}"><h3><span class="t">${esc(c)}</span><span class="v">${brl(its.reduce((s,f)=>s+(+f.valor||0),0))}</span></h3>`+
+      its.sort((a,b)=>(a.dia||1)-(b.dia||1)).map(f=>`<div class="row"><button class="alca" data-drag="${f.id}" data-modo="fixa" aria-label="Arrastar ${esc(f.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="ed" data-edfx="${f.id}"><span class="nm"><div>${esc(f.nome)}</div><span class="meta"><span>dia ${f.dia||1}</span><span class="tag ${f.onde==='empresa'?'emp':'pes'}">${f.onde==='empresa'?'Empresa':'Pessoal'}</span>${f.ate?`<span>até ${nomeMes(f.ate)}</span>`:''}</span></span><span class="val">${fmt(f.valor)}</span><span class="pen">✎</span></button></div>`).join('')+
       `<button class="addrow" data-novofx="${tipo}" data-cat="${esc(c)}">+ adicionar em ${esc(c)}</button></div>`).join('');
     h+=`<div class="col"><button class="addrow" style="border-top:0" data-novofx="${tipo}">+ ${tipo==='entra'?'Nova entrada fixa':'Novo gasto fixo'} em outra categoria</button></div></div>`;
   }
@@ -327,6 +333,37 @@ document.addEventListener('submit',async e=>{
     if(error){msg.textContent=/confirm/i.test(error.message)?'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.':'E-mail ou senha não conferem.';return}
     location.reload()}
 });
+
+
+/* ---------- arrastar para outra categoria ---------- */
+let D=null;
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.alca');if(!h)return;e.preventDefault();
+  const modo=h.dataset.modo,id=h.dataset.drag;
+  const x=modo==='fixa'?S.cfg.fixas.find(f=>f.id===id):S.meses[S.mes].itens.find(i=>i.id===id);if(!x)return;
+  const row=h.closest('.row');row.classList.add('arrastando');document.body.classList.add('drag');
+  const g=document.createElement('div');g.className='fant';g.textContent=x.nome;document.body.appendChild(g);
+  D={modo,id,x,row,g,alvo:null,de:catDe(x)};mover(e);
+  try{h.setPointerCapture(e.pointerId)}catch(_){}
+});
+function mover(e){
+  if(!D)return;D.g.style.left=e.clientX+'px';D.g.style.top=e.clientY+'px';
+  D.g.style.display='none';const el=document.elementFromPoint(e.clientX,e.clientY);D.g.style.display='';
+  const col=el&&el.closest('.col[data-dropcat]');const ok=col&&col.dataset.tipo===D.x.tipo&&col.dataset.dropcat!==D.de?col:null;
+  if(D.alvo!==ok){D.alvo&&D.alvo.classList.remove('alvo');ok&&ok.classList.add('alvo');D.alvo=ok}
+  const m=60;if(e.clientY<m)scrollBy(0,-12);else if(e.clientY>innerHeight-m)scrollBy(0,12);
+}
+document.addEventListener('pointermove',e=>{if(D){e.preventDefault();mover(e)}},{passive:false});
+function soltar(cancelar){
+  if(!D)return;const{modo,x,alvo,g,row}=D;D=null;g.remove();row.classList.remove('arrastando');document.body.classList.remove('drag');
+  if(!alvo||cancelar){alvo&&alvo.classList.remove('alvo');return}
+  const nova=alvo.dataset.dropcat;x.cat=nova;
+  if(modo==='fixa')salvarCfg();
+  else{salvarMes(S.mes);const f=x.fixa&&S.cfg.fixas.find(z=>z.id===x.fixa);if(f){f.cat=nova;salvarCfg()}}
+  render();toast(`“${x.nome}” agora está em ${nova}.`);
+}
+document.addEventListener('pointerup',()=>soltar(false));
+document.addEventListener('pointercancel',()=>soltar(true));
 
 /* ---------- início ---------- */
 (async()=>{
