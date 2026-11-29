@@ -158,17 +158,28 @@ const catDe=x=>x.cat||CAT_PADRAO[x.fixa||x.id]||(x.tipo==='entra'?'Outras entrad
 const S={user:null,cfg:null,meses:{},mes:mesAtual,aba:'mes',filtro:'tudo',ed:null};
 
 /* ---------- banco ---------- */
+S.ver={};
 async function carregar(){
-  const {data,error}=await sb.from('fin_docs').select('path,data').limit(5000);
+  const {data,error}=await sb.from('fin_docs').select('path,data,updated_at').limit(5000);
   if(error)throw error;
-  for(const r of data){if(r.path==='cfg')S.cfg=r.data;else if(r.path.startsWith('meses/'))S.meses[r.path.slice(6)]=r.data}
+  S.meses={};S.cfg=null;
+  for(const r of data){S.ver[r.path]=r.updated_at;if(r.path==='cfg')S.cfg=r.data;else if(r.path.startsWith('meses/'))S.meses[r.path.slice(6)]=r.data}
+  if(!S.cfg)S.cfg={fixas:[]};S.cfg.fixas=S.cfg.fixas||[];
 }
-let fila=Promise.resolve();
+let fila=Promise.resolve(),conflito=false;
+async function recarregar(msg){conflito=true;try{await carregar();migrar();render();if(msg)toast(msg)}finally{conflito=false}}
 function salvar(path,d){
-  fila=fila.then(async()=>{const {error}=await sb.from('fin_docs').upsert({user_id:S.user.id,path,data:d,updated_at:new Date().toISOString()},{onConflict:'user_id,path'});
-    if(error){toast('Não salvou. Confira a internet e tente de novo.');console.error(error)}});
+  const dado=JSON.parse(JSON.stringify(d));
+  fila=fila.then(async()=>{if(conflito)return;
+    // nunca salva por cima de uma versão mais nova (outra aba, outro aparelho ou ajuste feito no banco)
+    const {data:cur}=await sb.from('fin_docs').select('updated_at').eq('path',path).maybeSingle();
+    if(cur&&S.ver[path]&&new Date(cur.updated_at)>new Date(S.ver[path])){await recarregar('Os dados mudaram em outro lugar. Atualizei a tela: confira e refaça a última mudança.');return}
+    const ts=new Date().toISOString();
+    const {error}=await sb.from('fin_docs').upsert({user_id:S.user.id,path,data:dado,updated_at:ts},{onConflict:'user_id,path'});
+    if(error){toast('Não salvou. Confira a internet e tente de novo.');console.error(error)}else S.ver[path]=ts});
   return fila;
 }
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.user&&!S.ed&&!D)fila=fila.then(()=>recarregar())});
 const salvarCfg=()=>salvar('cfg',S.cfg);
 const salvarMes=m=>salvar('meses/'+m,S.meses[m]);
 function migrar(){ // dá categoria e parcelas a quem ainda não tem
@@ -420,7 +431,6 @@ document.addEventListener('pointercancel',()=>soltar(true));
   const {data:dono}=await sb.rpc('fin_is_owner');
   if(!dono){$('#app').innerHTML=`<div class="login"><h1>Sem acesso</h1><p>Este login (${esc(S.user.email)}) não tem acesso às finanças.</p><button class="btn" data-act="sair">Sair</button></div>`;return}
   try{await carregar()}catch(err){$('#app').innerHTML='<p class="note">Não consegui carregar seus dados. Recarregue a página.</p>';console.error(err);return}
-  if(!S.cfg)S.cfg={fixas:[]};S.cfg.fixas=S.cfg.fixas||[];
   migrar();render();
 })();
 })();
