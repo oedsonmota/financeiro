@@ -15,76 +15,94 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 h1{font:800 22px var(--disp);margin:0;letter-spacing:-.01em}
-.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .tab{border:0;background:transparent;padding:8px 12px;border-radius:999px;cursor:pointer;color:var(--ink2);font-weight:500}
 .tab.on{background:var(--ink);color:#fff}
-.mnav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:12px}
+.top{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:10px;margin-bottom:14px;align-items:stretch}
+.mnav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
 .mnav b{font:700 20px var(--disp);text-transform:capitalize}
-.ico{border:0;background:var(--soft);width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:20px;line-height:1}
+.ico{border:0;background:var(--soft);width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:20px;line-height:1}
 .ico:hover{background:var(--line)}
-.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .box small{display:block;color:var(--ink3);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
-.box strong{display:block;font:700 22px var(--disp);margin:2px 0;white-space:nowrap}
+.box strong{display:block;font:700 22px var(--disp);margin:1px 0;white-space:nowrap}
 .box span{font-size:13px;color:var(--ink3)}
 .box.sobra strong{color:var(--good)}.box.sobra.neg strong{color:var(--acc-t)}
-.chips{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap;align-items:center}
 .chip{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;cursor:pointer;font-size:14px}
 .chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
-.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
-.sec h2{font:700 15px var(--disp);margin:0;padding:12px 14px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--soft)}
-.sec h2 span{font:500 14px var(--body);color:var(--ink3)}
-.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;cursor:pointer;flex:none;display:grid;place-items:center;padding:0}
-.chk.on{background:var(--good);border-color:var(--good);color:#fff}
+.lado{display:flex;align-items:baseline;gap:10px;margin:18px 2px 8px}
+.lado h2{font:800 18px var(--disp);margin:0}
+.lado span{color:var(--ink3);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col h3{font:700 15px var(--disp);margin:0;padding:10px 12px 2px 14px;display:flex;align-items:center;gap:8px}
+.col h3 .t{flex:1}
+.col h3 .v{font:600 14px var(--body)}
+.col .prog{font-size:12px;color:var(--ink3);padding:0 14px 8px;border-bottom:1px solid var(--line)}
+.col.ok h3 .t::after{content:' ✓';color:var(--good)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:0}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid #cfcfcc;background:#fff;cursor:pointer;flex:none;display:grid;place-items:center;padding:0}
+.chk.on{background:var(--good);border-color:var(--good)}
 .chk.on::after{content:'';width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-.nm{flex:1;min-width:0}
-.nm div{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.done .nm div{color:var(--ink3);text-decoration:line-through;text-decoration-color:#bbb}
+.ed{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 4px;margin:-2px -4px;border-radius:8px;cursor:pointer;text-align:left}
+.ed:hover{background:var(--soft)}
+.ed .nm{flex:1;min-width:0}
+.ed .nm div{font-weight:500;overflow-wrap:anywhere;line-height:1.3}
+.done .ed .nm div{color:var(--ink3);text-decoration:line-through;text-decoration-color:#bbb}
 .meta{font-size:12px;color:var(--ink3);display:flex;gap:6px;flex-wrap:wrap;margin-top:1px}
 .tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--ink2);font-weight:600}
 .tag.emp{background:#efeafb;color:#5a3fb3}.tag.pes{background:#e5eefa;color:#245fb0}
 .tag.esp{background:var(--warn-soft);color:var(--warn)}
-.val{border:1px solid transparent;background:transparent;text-align:right;width:112px;padding:6px 8px;border-radius:8px;font-weight:600;font-variant-numeric:tabular-nums}
-.val:hover{border-color:var(--line)}.val:focus{outline:0;border-color:var(--ink);background:#fff}
-.del{border:0;background:transparent;color:var(--ink3);cursor:pointer;width:28px;height:28px;border-radius:8px;font-size:18px}
-.del:hover{background:var(--acc-soft);color:var(--acc-t)}
-.empty{padding:14px;color:var(--ink3);font-size:14px}
+.ed .val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ed .pen{color:var(--ink3);font-size:13px;opacity:0;transition:.15s}
+.ed:hover .pen,.ed:focus .pen{opacity:1}
+.addrow{display:block;width:100%;border:0;border-top:1px dashed var(--line);background:transparent;padding:9px 14px;text-align:left;color:var(--ink3);cursor:pointer;font-size:14px}
+.addrow:hover{background:var(--soft);color:var(--ink)}
 .btn{border:1px solid var(--line);background:var(--card);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
 .btn:hover{border-color:var(--ink2)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc-t)}
-.add{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;background:var(--soft);border-top:1px solid var(--line)}
-.add input[type=text],.add input[type=number],.add select,.fld input,.fld select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px}
-.add input[name=nome]{flex:1 1 160px}.add input[name=valor]{width:110px}
-.add label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2)}
-.note{font-size:13px;color:var(--ink3);margin:4px 2px 12px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.fx{display:grid;grid-template-columns:1fr 104px 64px 30px;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
-.fx:last-child{border-bottom:0}
-.fx input,.fx select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff;width:100%}
-.fx .opts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink2);align-items:center}
-.fx .opts select{width:auto;padding:4px 6px}
-.fx .opts label{display:flex;gap:5px;align-items:center}
+.btn.dang{color:var(--acc-t);border-color:#f3c9c1}.btn.dang:hover{background:var(--acc-soft)}
+.note{font-size:13px;color:var(--ink3);margin:6px 2px 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+/* janela de edição */
+.ov{position:fixed;inset:0;background:rgba(10,10,10,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dlg{background:var(--card);border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto;padding:20px}
+.dlg h2{font:800 19px var(--disp);margin:0 0 14px}
+.fld{display:grid;gap:4px;margin-bottom:12px}.fld label{font-size:13px;font-weight:600;color:var(--ink2)}
+.fld input,.fld select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;width:100%}
+.fld input:focus,.fld select:focus{outline:0;border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg input{display:none}.seg label{padding:9px;text-align:center;cursor:pointer;font-weight:500;color:var(--ink2);font-size:14px}
+.seg input:checked+label{background:var(--ink);color:#fff}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink2);margin:4px 0 14px}
+.ck input{margin-top:3px;width:16px;height:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:6px}
+.acts .r{display:flex;gap:8px}
 .login{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
 .login h1{margin-bottom:4px}.login p{color:var(--ink2);margin:0 0 16px}
-.fld{display:grid;gap:4px;margin-bottom:12px}.fld label{font-size:13px;font-weight:600}
 .link{border:0;background:none;color:var(--acc-t);cursor:pointer;padding:0;text-decoration:underline}
 .msg{font-size:14px;color:var(--ink2);min-height:20px;margin-top:8px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
-.hist td,.hist th{padding:8px 14px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hist td,.hist th{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .hist th:first-child,.hist td:first-child{text-align:left;text-transform:capitalize}
 .hist{width:100%;border-collapse:collapse;font-size:14px}.hist th{font-size:12px;color:var(--ink3);text-transform:uppercase}
-.hist tr{cursor:pointer}.hist tbody tr:hover{background:var(--soft)}
-@media(max-width:560px){.sum{grid-template-columns:1fr 1fr}.sum .sobra{grid-column:1/-1}.val{width:96px}.box strong{font-size:19px}.tabs{margin-left:0;width:100%}}
+.hist tbody tr{cursor:pointer}.hist tbody tr:hover{background:var(--soft)}
+@media(max-width:820px){.top{grid-template-columns:1fr}}
+@media(max-width:560px){.sum{grid-template-columns:1fr 1fr}.sum .sobra{grid-column:1/-1}.box strong{font-size:19px}.tabs{margin-left:0;width:100%}.ed .pen{opacity:1}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><p class="note">Carregando…</p></div>
+<div id="modal"></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="config.js?v=2"></script>
@@ -94,7 +112,8 @@ const C=window.FINANCEIRO||{};
 const sb=window.supabase&&C.supabaseUrl?window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;
 const $=s=>document.querySelector(s);
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const brl=v=>'R$ '+(Math.round((+v||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=v=>(Math.round((+v||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const brl=v=>'R$ '+fmt(v);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const hoje=new Date();const mesAtual=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
@@ -102,7 +121,16 @@ const somaMes=(m,n)=>{let[y,mm]=m.split('-').map(Number);mm+=n;while(mm>12){mm-=
 const nomeMes=m=>{const[y,mm]=m.split('-');return MESES[+mm-1]+' '+y};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 
-const S={user:null,cfg:null,meses:{},mes:mesAtual,aba:'mes',filtro:'tudo',addTipo:null};
+/* categorias: a ordem aqui é a ordem das colunas */
+const CATS={entra:['Salário','Clientes','Outras entradas'],
+  sai:['Casa','Família','Cartões','Pessoal','Assinaturas','Freelas','Ferramentas da empresa','Impostos','Outros gastos']};
+const CAT_PADRAO={genio:'Salário',elohim:'Clientes',infinity:'Clientes',aluguel:'Casa',luz:'Casa',net:'Casa',tel:'Casa',tv:'Casa',mercado:'Casa',
+  mesada:'Família',pilates:'Família',caixa:'Cartões',nubank:'Cartões',academia:'Pessoal',cabelo:'Pessoal',apple:'Assinaturas',yt:'Assinaturas',
+  robert:'Freelas',rafael:'Freelas',isabela:'Freelas',alan:'Freelas',thiago:'Freelas',claude:'Ferramentas da empresa',freepik:'Ferramentas da empresa',
+  netpj:'Ferramentas da empresa',das:'Impostos',impgov:'Impostos'};
+const catDe=x=>x.cat||CAT_PADRAO[x.fixa||x.id]||(x.tipo==='entra'?'Outras entradas':'Outros gastos');
+
+const S={user:null,cfg:null,meses:{},mes:mesAtual,aba:'mes',filtro:'tudo',ed:null};
 
 /* ---------- banco ---------- */
 async function carregar(){
@@ -118,17 +146,18 @@ function salvar(path,d){
 }
 const salvarCfg=()=>salvar('cfg',S.cfg);
 const salvarMes=m=>salvar('meses/'+m,S.meses[m]);
+function migrar(){ // dá categoria a quem ainda não tem
+  let mud=false;for(const f of S.cfg.fixas)if(!f.cat){f.cat=catDe(f);mud=true}if(mud)salvarCfg();
+  for(const[k,mm]of Object.entries(S.meses)){let m2=false;for(const i of mm.itens)if(!i.cat){i.cat=catDe(i);m2=true}if(m2)salvarMes(k)}
+}
 
 /* ---------- contas fixas -> mês ---------- */
 function fixaValeNoMes(f,m){if(f.ativo===false)return false;if(f.de&&m<f.de)return false;if(f.ate&&m>f.ate)return false;return true}
-function itemDaFixa(f){return {id:uid(),fixa:f.id,nome:f.nome,tipo:f.tipo,onde:f.onde,valor:f.valor,dia:f.dia||1,espera:f.espera||null,feito:false}}
-function criarMes(m){
-  const itens=(S.cfg.fixas||[]).filter(f=>fixaValeNoMes(f,m)).map(itemDaFixa);
-  S.meses[m]={itens,criado:new Date().toISOString()};salvarMes(m);
-}
+function itemDaFixa(f){return {id:uid(),fixa:f.id,nome:f.nome,tipo:f.tipo,onde:f.onde,cat:catDe(f),valor:f.valor,dia:f.dia||1,espera:f.espera||null,feito:false}}
+function criarMes(m){S.meses[m]={itens:(S.cfg.fixas||[]).filter(f=>fixaValeNoMes(f,m)).map(itemDaFixa),criado:new Date().toISOString()};salvarMes(m)}
 function completarMes(m){
   const mm=S.meses[m];let n=0;
-  for(const f of S.cfg.fixas||[]){if(!fixaValeNoMes(f,m))continue;if(mm.itens.some(i=>i.fixa===f.id))continue;mm.itens.push(itemDaFixa(f));n++}
+  for(const f of S.cfg.fixas||[]){if(!fixaValeNoMes(f,m)||mm.itens.some(i=>i.fixa===f.id))continue;mm.itens.push(itemDaFixa(f));n++}
   if(n){salvarMes(m);toast(n===1?'1 conta fixa entrou no mês.':n+' contas fixas entraram no mês.')}else toast('O mês já tem todas as contas fixas.');
   render();
 }
@@ -138,133 +167,162 @@ function garantirMes(m){if(!S.meses[m]&&m>=mesAtual)criarMes(m)}
 function render(){
   if(!S.user){$('#app').innerHTML=telaLogin();return}
   const abas=[['mes','Mês'],['fixas','Contas fixas'],['hist','Histórico']];
-  let h=`<header><h1>Finanças</h1><nav class="tabs">${abas.map(([k,t])=>`<button class="tab ${S.aba===k?'on':''}" data-aba="${k}">${t}</button>`).join('')}<button class="tab" data-act="sair" title="Sair">Sair</button></nav></header>`;
-  if(S.aba==='mes')h+=telaMes();else if(S.aba==='fixas')h+=telaFixas();else h+=telaHist();
-  $('#app').innerHTML=h;
+  let h=`<header><h1>Finanças</h1><nav class="tabs">${abas.map(([k,t])=>`<button class="tab ${S.aba===k?'on':''}" data-aba="${k}">${t}</button>`).join('')}<button class="tab" data-act="sair">Sair</button></nav></header>`;
+  h+=S.aba==='mes'?telaMes():S.aba==='fixas'?telaFixas():telaHist();
+  $('#app').innerHTML=h;renderModal();
 }
-function totais(itens){
-  const t={ent:0,sai:0,entOk:0,saiOk:0};
-  for(const i of itens){const v=+i.valor||0;if(i.tipo==='entra'){t.ent+=v;if(i.feito)t.entOk+=v}else{t.sai+=v;if(i.feito)t.saiOk+=v}}
-  return t;
+function totais(itens){const t={ent:0,sai:0,entOk:0,saiOk:0};
+  for(const i of itens){const v=+i.valor||0;if(i.tipo==='entra'){t.ent+=v;if(i.feito)t.entOk+=v}else{t.sai+=v;if(i.feito)t.saiOk+=v}}return t}
+function agrupar(itens,tipo){
+  const g={};for(const i of itens.filter(x=>x.tipo===tipo)){const c=catDe(i);(g[c]=g[c]||[]).push(i)}
+  const ordem=CATS[tipo];return Object.keys(g).sort((a,b)=>{const ia=ordem.indexOf(a),ib=ordem.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)}).map(c=>[c,g[c]]);
 }
 function telaMes(){
   const m=S.mes;garantirMes(m);const mm=S.meses[m];
-  let h=`<div class="mnav"><button class="ico" data-act="mes-" aria-label="Mês anterior">‹</button><b>${nomeMes(m)}</b><button class="ico" data-act="mes+" aria-label="Próximo mês">›</button></div>`;
-  if(!mm){return h+`<div class="sec"><div class="empty">Nada lançado em ${nomeMes(m)}.<br><br><button class="btn pri" data-act="criar">Montar este mês com as contas fixas</button></div></div>`}
-  const vis=mm.itens.filter(i=>S.filtro==='tudo'||i.onde===S.filtro);
-  const t=totais(vis);const sobra=t.ent-t.sai;
-  h+=`<div class="sum">
-    <div class="box"><small>Entra</small><strong>${brl(t.ent)}</strong><span>já entrou ${brl(t.entOk)}</span></div>
+  let h=`<div class="top"><div class="mnav"><button class="ico" data-act="mes-" aria-label="Mês anterior">‹</button><b>${nomeMes(m)}</b><button class="ico" data-act="mes+" aria-label="Próximo mês">›</button></div>`;
+  if(!mm)return h+`<div></div></div><div class="empty">Nada lançado em ${nomeMes(m)}.<br><br><button class="btn pri" data-act="criar">Montar este mês com as contas fixas</button></div>`;
+  const vis=mm.itens.filter(i=>S.filtro==='tudo'||i.onde===S.filtro);const t=totais(vis);const sobra=t.ent-t.sai;
+  h+=`<div class="sum"><div class="box"><small>Entra</small><strong>${brl(t.ent)}</strong><span>já entrou ${brl(t.entOk)}</span></div>
     <div class="box"><small>Sai</small><strong>${brl(t.sai)}</strong><span>já paguei ${brl(t.saiOk)}</span></div>
-    <div class="box sobra ${sobra<0?'neg':''}"><small>Sobra</small><strong>${brl(sobra)}</strong><span>na conta agora: ${brl(t.entOk-t.saiOk)}</span></div></div>`;
+    <div class="box sobra ${sobra<0?'neg':''}"><small>Sobra</small><strong>${brl(sobra)}</strong><span>na conta agora: ${brl(t.entOk-t.saiOk)}</span></div></div></div>`;
   h+=`<div class="chips">${[['tudo','Tudo'],['pessoal','Pessoal'],['empresa','Empresa']].map(([k,l])=>`<button class="chip ${S.filtro===k?'on':''}" data-filtro="${k}">${l}</button>`).join('')}</div>`;
-  h+=lista('entra','Entra',vis,mm)+lista('sai','Sai',vis,mm);
+  for(const[tipo,tit]of[['entra','O que entra'],['sai','O que sai']]){
+    const grupos=agrupar(vis,tipo);const tot=tipo==='entra'?t.ent:t.sai;
+    h+=`<div class="lado"><h2>${tit}</h2><span>${brl(tot)}</span></div><div class="grid">`;
+    h+=grupos.map(([c,its])=>coluna(c,its,mm,tipo)).join('');
+    h+=`<div class="col"><button class="addrow" style="border-top:0" data-novo="${tipo}">+ ${tipo==='entra'?'Nova entrada':'Novo gasto'} em outra categoria</button></div></div>`;
+  }
   h+=`<div class="bar"><button class="btn" data-act="completar">Puxar contas fixas que faltam</button></div>
-  <p class="note">Toque no quadrado para marcar o que já entrou ou já foi pago. Para mudar um valor, toque nele e digite.</p>`;
+  <p class="note">Quadrado = já entrou ou já paguei. Toque no nome de qualquer conta para mudar valor, nome, dia, categoria ou excluir.</p>`;
   return h;
 }
-function lista(tipo,titulo,vis,mm){
-  const its=vis.filter(i=>i.tipo===tipo).sort((a,b)=>(a.feito-b.feito)||(a.dia||1)-(b.dia||1)||a.nome.localeCompare(b.nome));
-  const tot=its.reduce((s,i)=>s+(+i.valor||0),0);
-  let h=`<section class="sec"><h2>${titulo}<span>${brl(tot)}</span></h2>`;
-  if(!its.length)h+=`<div class="empty">Nada aqui ainda.</div>`;
+function coluna(cat,its,mm,tipo){
+  its=its.slice().sort((a,b)=>(a.feito-b.feito)||(a.dia||1)-(b.dia||1)||a.nome.localeCompare(b.nome));
+  const tot=its.reduce((s,i)=>s+(+i.valor||0),0),ok=its.filter(i=>i.feito).length;
+  let h=`<div class="col ${ok===its.length?'ok':''}"><h3><span class="t">${esc(cat)}</span><span class="v">${brl(tot)}</span></h3><div class="prog">${ok} de ${its.length} ${tipo==='entra'?'recebidas':'pagas'}</div>`;
   for(const i of its){
-    let espera='';
-    if(i.espera&&!i.feito){const cli=mm.itens.find(x=>x.fixa===i.espera);if(cli&&!cli.feito)espera=`<span class="tag esp">espera ${esc(cli.nome)} pagar</span>`}
+    let espera='';if(i.espera&&!i.feito){const cli=mm.itens.find(x=>x.fixa===i.espera);if(cli&&!cli.feito)espera=`<span class="tag esp">espera ${esc(cli.nome.replace(/\s*\(.*\)/,''))}</span>`}
     h+=`<div class="row ${i.feito?'done':''}"><button class="chk ${i.feito?'on':''}" data-chk="${i.id}" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"></button>
-      <div class="nm"><div>${esc(i.nome)}</div><div class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${espera}</div></div>
-      <input class="val" inputmode="decimal" data-val="${i.id}" value="${(+i.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" aria-label="Valor de ${esc(i.nome)}">
-      <button class="del" data-del="${i.id}" title="Tirar deste mês" aria-label="Tirar ${esc(i.nome)} deste mês">×</button></div>`;
+      <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${espera}</span></span>
+      <span class="val">${fmt(i.valor)}</span><span class="pen">✎</span></button></div>`;
   }
-  h+= S.addTipo===tipo
-    ? `<form class="add" data-form="add" data-tipo="${tipo}"><input type="text" name="nome" placeholder="${tipo==='entra'?'De onde veio':'O que é'}" required autofocus>
-       <input type="text" inputmode="decimal" name="valor" placeholder="Valor" required>
-       <select name="onde"><option value="pessoal">Pessoal</option><option value="empresa">Empresa</option></select>
-       <label><input type="checkbox" name="fixa"> repete todo mês</label>
-       <button class="btn pri">Adicionar</button><button type="button" class="btn" data-act="cancelar">Cancelar</button></form>`
-    : `<div class="add"><button class="btn" data-add="${tipo}">+ ${tipo==='entra'?'Adicionar entrada':'Adicionar gasto'}</button></div>`;
-  return h+`</section>`;
+  return h+`<button class="addrow" data-novo="${tipo}" data-cat="${esc(cat)}">+ adicionar em ${esc(cat)}</button></div>`;
 }
 function telaFixas(){
-  const fx=S.cfg.fixas||[];
-  const clientes=fx.filter(f=>f.tipo==='entra');
-  const bloco=(tipo,t)=>{const its=fx.filter(f=>f.tipo===tipo).sort((a,b)=>(a.dia||1)-(b.dia||1));
-    return `<section class="sec"><h2>${t}<span>${brl(its.filter(f=>f.ativo!==false).reduce((s,f)=>s+(+f.valor||0),0))} por mês</span></h2>`+
-    its.map(f=>`<div class="fx" data-fx="${f.id}">
-      <input value="${esc(f.nome)}" data-f="nome" aria-label="Nome">
-      <input value="${(+f.valor||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" inputmode="decimal" data-f="valor" aria-label="Valor">
-      <input value="${f.dia||1}" inputmode="numeric" data-f="dia" aria-label="Dia" title="Dia do mês">
-      <button class="del" data-delfx="${f.id}" title="Apagar conta fixa">×</button>
-      <div class="opts"><select data-f="onde"><option value="pessoal" ${f.onde!=='empresa'?'selected':''}>Pessoal</option><option value="empresa" ${f.onde==='empresa'?'selected':''}>Empresa</option></select>
-      ${tipo==='sai'?`<label>só paga depois que <select data-f="espera"><option value="">— não depende —</option>${clientes.map(c=>`<option value="${c.id}" ${f.espera===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select> pagar</label>`:''}
-      <label>até <input type="month" value="${f.ate||''}" data-f="ate" style="width:auto;padding:4px 6px"></label></div></div>`).join('')+
-    `<div class="add"><button class="btn" data-addfx="${tipo}">+ Nova conta fixa</button></div></section>`};
-  return `<p class="note">Isto é o molde dos meses. Todo mês novo já começa com estas contas. Mudar aqui não altera os meses que já foram abertos: neles, use “Puxar contas fixas que faltam” ou mude o valor direto no mês.</p>`+bloco('entra','Entradas fixas')+bloco('sai','Gastos fixos')+
-    `<p class="note">“Até” serve para parcelas: depois desse mês a conta para de aparecer.</p>`;
+  const fx=S.cfg.fixas||[];let h=`<p class="note">Este é o molde dos meses: todo mês novo já começa com estas contas. Mudar aqui não mexe nos meses já abertos (para eles, use “Puxar contas fixas que faltam” ou edite direto no mês).</p>`;
+  for(const[tipo,tit]of[['entra','Entradas fixas'],['sai','Gastos fixos']]){
+    const g=agrupar(fx.filter(f=>f.ativo!==false),tipo);const tot=fx.filter(f=>f.tipo===tipo&&f.ativo!==false).reduce((s,f)=>s+(+f.valor||0),0);
+    h+=`<div class="lado"><h2>${tit}</h2><span>${brl(tot)} por mês</span></div><div class="grid">`;
+    h+=g.map(([c,its])=>`<div class="col"><h3><span class="t">${esc(c)}</span><span class="v">${brl(its.reduce((s,f)=>s+(+f.valor||0),0))}</span></h3>`+
+      its.sort((a,b)=>(a.dia||1)-(b.dia||1)).map(f=>`<div class="row"><button class="ed" data-edfx="${f.id}"><span class="nm"><div>${esc(f.nome)}</div><span class="meta"><span>dia ${f.dia||1}</span><span class="tag ${f.onde==='empresa'?'emp':'pes'}">${f.onde==='empresa'?'Empresa':'Pessoal'}</span>${f.ate?`<span>até ${nomeMes(f.ate)}</span>`:''}</span></span><span class="val">${fmt(f.valor)}</span><span class="pen">✎</span></button></div>`).join('')+
+      `<button class="addrow" data-novofx="${tipo}" data-cat="${esc(c)}">+ adicionar em ${esc(c)}</button></div>`).join('');
+    h+=`<div class="col"><button class="addrow" style="border-top:0" data-novofx="${tipo}">+ ${tipo==='entra'?'Nova entrada fixa':'Novo gasto fixo'} em outra categoria</button></div></div>`;
+  }
+  return h;
 }
 function telaHist(){
-  const ks=Object.keys(S.meses).sort().reverse();
-  if(!ks.length)return `<p class="note">Ainda não tem meses salvos.</p>`;
-  return `<section class="sec"><table class="hist"><thead><tr><th>Mês</th><th>Entrou</th><th>Saiu</th><th>Sobrou</th></tr></thead><tbody>`+
+  const ks=Object.keys(S.meses).sort().reverse();if(!ks.length)return `<p class="note">Ainda não tem meses salvos.</p>`;
+  return `<div class="col"><table class="hist"><thead><tr><th>Mês</th><th>Entrou</th><th>Saiu</th><th>Sobrou</th></tr></thead><tbody>`+
     ks.map(k=>{const t=totais(S.meses[k].itens);const s=t.ent-t.sai;return `<tr data-ir="${k}"><td>${nomeMes(k)}</td><td>${brl(t.ent)}</td><td>${brl(t.sai)}</td><td style="color:${s<0?'var(--acc-t)':'var(--good)'}">${brl(s)}</td></tr>`}).join('')+
-    `</tbody></table></section><p class="note">Toque num mês para abrir. O histórico antigo da planilha continua na própria planilha.</p>`;
+    `</tbody></table></div><p class="note">Toque num mês para abrir.</p>`;
+}
+
+/* ---------- janela de edição ---------- */
+// S.ed = {modo:'mes'|'fixa', id|null, tipo, cat}
+function renderModal(){
+  const el=$('#modal');if(!S.ed){el.innerHTML='';return}
+  const e=S.ed;const fixa=e.modo==='fixa';
+  const x=e.id?(fixa?S.cfg.fixas.find(f=>f.id===e.id):S.meses[S.mes].itens.find(i=>i.id===e.id)):{nome:'',valor:'',dia:hoje.getDate(),tipo:e.tipo,onde:'pessoal',cat:e.cat||'',espera:null};
+  if(!x){S.ed=null;el.innerHTML='';return}
+  const tipo=x.tipo;const cat=e.id?catDe(x):(e.cat||'');
+  const cats=[...new Set([...CATS[tipo],...S.cfg.fixas.filter(f=>f.tipo===tipo).map(catDe),...Object.values(S.meses).flatMap(m=>m.itens.filter(i=>i.tipo===tipo).map(catDe))])];
+  const clientes=S.cfg.fixas.filter(f=>f.tipo==='entra');
+  const temFixa=!fixa&&x.fixa&&S.cfg.fixas.some(f=>f.id===x.fixa);
+  el.innerHTML=`<div class="ov" data-fechar="1"><form class="dlg" data-form="ed" role="dialog" aria-label="Editar conta">
+    <h2>${e.id?(fixa?'Editar conta fixa':'Editar conta'):(tipo==='entra'?'Nova entrada':'Novo gasto')}</h2>
+    <div class="fld"><label for="f-nome">Nome</label><input id="f-nome" name="nome" value="${esc(x.nome)}" required></div>
+    <div class="two"><div class="fld"><label for="f-valor">Valor (R$)</label><input id="f-valor" name="valor" inputmode="decimal" value="${x.valor===''?'':fmt(x.valor)}" required></div>
+    <div class="fld"><label for="f-dia">Dia do mês</label><input id="f-dia" name="dia" inputmode="numeric" value="${x.dia||1}"></div></div>
+    <div class="fld"><label for="f-cat">Categoria</label><input id="f-cat" name="cat" list="lcats" value="${esc(cat)}" placeholder="Escolha ou escreva uma nova" required><datalist id="lcats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    <div class="fld"><label>De quem é</label><div class="seg"><input type="radio" name="onde" id="o-p" value="pessoal" ${x.onde!=='empresa'?'checked':''}><label for="o-p">Pessoal</label><input type="radio" name="onde" id="o-e" value="empresa" ${x.onde==='empresa'?'checked':''}><label for="o-e">Empresa</label></div></div>
+    ${tipo==='sai'?`<div class="fld"><label for="f-esp">Só pago depois que este cliente pagar</label><select id="f-esp" name="espera"><option value="">Não depende de ninguém</option>${clientes.map(c=>`<option value="${c.id}" ${x.espera===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>`:''}
+    ${fixa?`<div class="fld"><label for="f-ate">Última parcela (deixe vazio se não acaba)</label><input id="f-ate" type="month" name="ate" value="${x.ate||''}"></div>`:''}
+    ${!fixa&&!e.id?`<label class="ck"><input type="checkbox" name="repetir"> Repetir todo mês (vira conta fixa)</label>`:''}
+    ${temFixa?`<label class="ck"><input type="checkbox" name="propagar" checked> Usar estas mudanças nos próximos meses também</label>`:''}
+    ${e.del?`<div class="col" style="padding:12px 14px;margin-bottom:12px;border-color:#f3c9c1;background:var(--acc-soft)"><b>Excluir “${esc(x.nome)}”?</b><div class="acts" style="justify-content:flex-start">${fixa?`<button type="button" class="btn dang" data-act="del-fixa">Excluir das contas fixas</button>`:temFixa?`<button type="button" class="btn dang" data-act="del-mes">Só de ${nomeMes(S.mes)}</button><button type="button" class="btn dang" data-act="del-tudo">Deste mês e dos próximos</button>`:`<button type="button" class="btn dang" data-act="del-mes">Excluir</button>`}<button type="button" class="btn" data-act="del-nao">Não excluir</button></div></div>`:''}
+    <div class="acts">${e.id&&!e.del?`<button type="button" class="btn dang" data-act="excluir">Excluir</button>`:'<span></span>'}<span class="r"><button type="button" class="btn" data-act="fechar">Cancelar</button><button class="btn pri">Salvar</button></span></div>
+  </form></div>`;
+  if(e.foco){const f=$('#f-'+e.foco);if(f){f.focus();if(f.select)f.select()}}
+}
+function salvarEd(o){
+  const e=S.ed;const fixa=e.modo==='fixa';
+  const valor=num(o.valor);if(valor===null){toast('Esse valor não é um número.');return}
+  const d={nome:o.nome.trim(),valor,dia:Math.min(31,Math.max(1,parseInt(o.dia)||1)),cat:o.cat.trim()||(e.tipo==='entra'?'Outras entradas':'Outros gastos'),onde:o.onde,espera:o.espera||null};
+  if(fixa){
+    if(e.id)Object.assign(S.cfg.fixas.find(f=>f.id===e.id),d,{ate:o.ate||null});
+    else S.cfg.fixas.push({id:'f'+uid(),tipo:e.tipo,...d,ate:o.ate||null});
+    salvarCfg();toast('Conta fixa salva. Vale para os próximos meses.');
+  }else{
+    const mm=S.meses[S.mes];
+    if(e.id){const i=mm.itens.find(x=>x.id===e.id);Object.assign(i,d);
+      if(o.propagar&&i.fixa){const f=S.cfg.fixas.find(x=>x.id===i.fixa);if(f){Object.assign(f,d);salvarCfg()}}}
+    else{let fx=null;if(o.repetir){fx='f'+uid();S.cfg.fixas.push({id:fx,tipo:e.tipo,...d,de:S.mes});salvarCfg()}
+      mm.itens.push({id:uid(),fixa:fx,tipo:e.tipo,...d,feito:false})}
+    salvarMes(S.mes);toast('Salvo.');
+  }
+  S.ed=null;render();
+}
+function excluirEd(modo){
+  const e=S.ed;
+  if(modo==='fixa'){S.cfg.fixas=S.cfg.fixas.filter(x=>x.id!==e.id);salvarCfg();S.ed=null;render();toast('Conta fixa excluída. Os meses já abertos ficam como estão.');return}
+  const mm=S.meses[S.mes];const i=mm.itens.find(x=>x.id===e.id);
+  mm.itens=mm.itens.filter(x=>x.id!==e.id);salvarMes(S.mes);
+  if(modo==='tudo'&&i.fixa){S.cfg.fixas=S.cfg.fixas.filter(f=>f.id!==i.fixa);salvarCfg()}
+  S.ed=null;render();toast(modo==='tudo'?'Excluída deste mês e dos próximos.':'Excluída de '+nomeMes(S.mes)+'.');
 }
 function telaLogin(){
-  const novo=S.loginNovo;
-  return `<div class="login"><h1>Finanças</h1><p>${novo?'Primeiro acesso: crie sua senha.':'Entre com seu e-mail e senha.'}</p>
+  return `<div class="login"><h1>Finanças</h1><p>Entre com seu e-mail e senha.</p>
   <form data-form="login"><div class="fld"><label for="em">E-mail</label><input id="em" name="email" type="email" autocomplete="username" required></div>
-  <div class="fld"><label for="pw">Senha${novo?' (mínimo 8 caracteres)':''}</label><input id="pw" name="password" type="password" minlength="${novo?8:1}" autocomplete="${novo?'new-password':'current-password'}" required></div>
-  <button class="btn pri" style="width:100%">${novo?'Criar acesso':'Entrar'}</button></form>
+  <div class="fld"><label for="pw">Senha</label><input id="pw" name="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn pri" style="width:100%">Entrar</button></form>
   <div class="msg" id="msg">${S.loginMsg||''}</div>
-  <p style="margin:14px 0 0;font-size:14px"><button class="link" data-act="alternar">${novo?'Já tenho senha':'Primeiro acesso'}</button>${novo?'':' · <button class="link" data-act="esqueci">Esqueci a senha</button>'}</p></div>`;
+  <p style="margin:14px 0 0;font-size:14px"><button class="link" data-act="esqueci">Esqueci a senha</button></p></div>`;
 }
 
 /* ---------- ações ---------- */
 const num=v=>{v=String(v).trim().replace(/[^\d,.-]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?Math.round(n*100)/100:null};
-const achar=id=>S.meses[S.mes].itens.find(i=>i.id===id);
 document.addEventListener('click',async e=>{
+  if(e.target.dataset&&e.target.dataset.fechar){S.ed=null;renderModal();return}
   const t=e.target.closest('button,[data-ir]');if(!t)return;const d=t.dataset;
-  if(d.aba){S.aba=d.aba;S.addTipo=null;render();return}
+  if(d.aba){S.aba=d.aba;render();return}
   if(d.filtro){S.filtro=d.filtro;render();return}
-  if(d.chk){const i=achar(d.chk);i.feito=!i.feito;salvarMes(S.mes);render();return}
-  if(d.del){const mm=S.meses[S.mes];const i=achar(d.del);if(!confirm(`Tirar “${i.nome}” de ${nomeMes(S.mes)}?`))return;mm.itens=mm.itens.filter(x=>x.id!==d.del);salvarMes(S.mes);render();return}
-  if(d.add){S.addTipo=d.add;render();const f=$('form[data-form=add] input[name=nome]');f&&f.focus();return}
+  if(d.chk){const i=S.meses[S.mes].itens.find(x=>x.id===d.chk);i.feito=!i.feito;salvarMes(S.mes);render();return}
+  if(d.ed){S.ed={modo:'mes',id:d.ed,foco:'valor'};renderModal();return}
+  if(d.edfx){S.ed={modo:'fixa',id:d.edfx,foco:'valor'};renderModal();return}
+  if(d.novo){S.ed={modo:'mes',id:null,tipo:d.novo,cat:d.cat||'',foco:'nome'};renderModal();return}
+  if(d.novofx){S.ed={modo:'fixa',id:null,tipo:d.novofx,cat:d.cat||'',foco:'nome'};renderModal();return}
   if(d.ir){S.mes=d.ir;S.aba='mes';render();return}
-  if(d.addfx){const f={id:'f'+uid(),nome:d.addfx==='entra'?'Nova entrada':'Novo gasto',tipo:d.addfx,onde:'pessoal',valor:0,dia:1};S.cfg.fixas.push(f);salvarCfg();render();const el=$(`[data-fx="${f.id}"] input[data-f=nome]`);el&&(el.focus(),el.select());return}
-  if(d.delfx){const f=S.cfg.fixas.find(x=>x.id===d.delfx);if(!confirm(`Apagar “${f.nome}” das contas fixas? Os meses já abertos continuam como estão.`))return;S.cfg.fixas=S.cfg.fixas.filter(x=>x.id!==d.delfx);salvarCfg();render();return}
   switch(d.act){
-    case 'mes-':S.mes=somaMes(S.mes,-1);S.addTipo=null;render();break;
-    case 'mes+':S.mes=somaMes(S.mes,1);S.addTipo=null;render();break;
+    case 'mes-':S.mes=somaMes(S.mes,-1);render();break;
+    case 'mes+':S.mes=somaMes(S.mes,1);render();break;
     case 'criar':criarMes(S.mes);render();break;
     case 'completar':completarMes(S.mes);break;
-    case 'cancelar':S.addTipo=null;render();break;
+    case 'fechar':S.ed=null;renderModal();break;
+    case 'excluir':S.ed.del=true;S.ed.foco=null;renderModal();break;
+    case 'del-nao':S.ed.del=false;renderModal();break;
+    case 'del-mes':excluirEd('mes');break;
+    case 'del-tudo':excluirEd('tudo');break;
+    case 'del-fixa':excluirEd('fixa');break;
     case 'sair':await sb.auth.signOut();location.reload();break;
-    case 'alternar':S.loginNovo=!S.loginNovo;S.loginMsg='';render();break;
-    case 'esqueci':{const em=($('#em')||{}).value;if(!em){S.loginMsg='Escreva seu e-mail acima e toque de novo em “Esqueci a senha”.';render();break}
+    case 'esqueci':{const em=($('#em')||{}).value;if(!em){$('#msg').textContent='Escreva seu e-mail acima e toque de novo em “Esqueci a senha”.';break}
       const {error}=await sb.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.origin+location.pathname});$('#msg').textContent=error?'Não deu para enviar agora. Tente de novo em alguns minutos.':'Mandei um link para o seu e-mail. Abra e crie a senha nova.';break}
   }
 });
-document.addEventListener('change',e=>{
-  const t=e.target;
-  if(t.dataset.val){const i=achar(t.dataset.val);const n=num(t.value);if(n===null){toast('Esse valor não é um número.');render();return}i.valor=n;salvarMes(S.mes);render();return}
-  const fx=t.closest('[data-fx]');if(fx&&t.dataset.f){const f=S.cfg.fixas.find(x=>x.id===fx.dataset.fx);const k=t.dataset.f;let v=t.value;
-    if(k==='valor'){v=num(v);if(v===null){toast('Esse valor não é um número.');render();return}}
-    if(k==='dia'){v=Math.min(31,Math.max(1,parseInt(v)||1))}
-    if(k==='espera'||k==='ate')v=v||null;
-    f[k]=v;salvarCfg();render();}
-});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ed){S.ed=null;renderModal()}});
 document.addEventListener('submit',async e=>{
   const f=e.target;e.preventDefault();const o=Object.fromEntries(new FormData(f));
-  if(f.dataset.form==='add'){const valor=num(o.valor);if(valor===null){toast('Esse valor não é um número.');return}
-    const tipo=f.dataset.tipo;let fixa=null;
-    if(o.fixa){fixa='f'+uid();S.cfg.fixas.push({id:fixa,nome:o.nome.trim(),tipo,onde:o.onde,valor,dia:hoje.getDate(),de:S.mes});salvarCfg()}
-    S.meses[S.mes].itens.push({id:uid(),fixa,nome:o.nome.trim(),tipo,onde:o.onde,valor,dia:hoje.getDate(),feito:false});salvarMes(S.mes);
-    S.addTipo=null;render();toast(fixa?'Adicionado. Vai aparecer nos próximos meses também.':'Adicionado.');return}
-  if(f.dataset.form==='login'){const msg=$('#msg');msg.textContent=S.loginNovo?'Criando…':'Entrando…';
-    if(S.loginNovo){const {data,error}=await sb.auth.signUp({email:o.email.trim(),password:o.password,options:{emailRedirectTo:location.origin+location.pathname}});
-      if(error){msg.textContent=/registered|already/i.test(error.message)?'Esse e-mail já tem acesso. Toque em “Já tenho senha”.':'Não deu certo: '+error.message;return}
-      if(!data.session){S.loginNovo=false;S.loginMsg='Pronto. Confirme pelo link que chegou no seu e-mail e depois entre aqui.';render();return}
-      location.reload();return}
+  if(f.dataset.form==='ed'){if(!S.ed.id&&!S.ed.tipo)return;if(S.ed.id&&!S.ed.tipo){const x=S.ed.modo==='fixa'?S.cfg.fixas.find(z=>z.id===S.ed.id):S.meses[S.mes].itens.find(z=>z.id===S.ed.id);S.ed.tipo=x.tipo}salvarEd(o);return}
+  if(f.dataset.form==='login'){const msg=$('#msg');msg.textContent='Entrando…';
     const {error}=await sb.auth.signInWithPassword({email:o.email.trim(),password:o.password});
     if(error){msg.textContent=/confirm/i.test(error.message)?'Falta confirmar o e-mail: abra o link que chegou na sua caixa de entrada.':'E-mail ou senha não conferem.';return}
     location.reload()}
@@ -278,11 +336,10 @@ document.addEventListener('submit',async e=>{
   if(!data||!data.session){render();return}
   S.user=data.session.user;
   const {data:dono}=await sb.rpc('fin_is_owner');
-  if(!dono){$('#app').innerHTML=`<div class="login"><h1>Quase lá</h1><p>Seu acesso foi criado (${esc(S.user.email)}), mas ainda não foi liberado para ver as finanças. Avise o Claude que você já criou a senha.</p><button class="btn" data-act="sair">Sair</button></div>`;return}
+  if(!dono){$('#app').innerHTML=`<div class="login"><h1>Sem acesso</h1><p>Este login (${esc(S.user.email)}) não tem acesso às finanças.</p><button class="btn" data-act="sair">Sair</button></div>`;return}
   try{await carregar()}catch(err){$('#app').innerHTML='<p class="note">Não consegui carregar seus dados. Recarregue a página.</p>';console.error(err);return}
-  if(!S.cfg){S.cfg={fixas:[]};}
-  S.cfg.fixas=S.cfg.fixas||[];
-  render();
+  if(!S.cfg)S.cfg={fixas:[]};S.cfg.fixas=S.cfg.fixas||[];
+  migrar();render();
 })();
 })();
 </script>
