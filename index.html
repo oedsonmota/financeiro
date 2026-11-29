@@ -58,6 +58,7 @@ h1{font:800 22px var(--disp);margin:0;letter-spacing:-.01em}
 .meta{font-size:12px;color:var(--ink3);display:flex;gap:6px;flex-wrap:wrap;margin-top:1px}
 .tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--ink2);font-weight:600}
 .tag.emp{background:#efeafb;color:#5a3fb3}.tag.pes{background:#e5eefa;color:#245fb0}
+.tag.parc{background:#fdeee0;color:#9a4a00}.falta{font-size:12px;color:#9a4a00;font-weight:600}
 .tag.esp{background:var(--warn-soft);color:var(--warn)}
 .ed .val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ed .pen{color:var(--ink3);font-size:13px;opacity:0;transition:.15s}
@@ -134,6 +135,12 @@ const CAT_PADRAO={genio:'Salário',elohim:'Clientes',infinity:'Clientes',aluguel
   mesada:'Família',pilates:'Família',caixa:'Cartões',nubank:'Cartões',academia:'Pessoal',cabelo:'Pessoal',apple:'Assinaturas',yt:'Assinaturas',
   robert:'Freelas',rafael:'Freelas',isabela:'Freelas',alan:'Freelas',thiago:'Freelas',claude:'Ferramentas da empresa',freepik:'Ferramentas da empresa',
   netpj:'Ferramentas da empresa',das:'Impostos',impgov:'Impostos'};
+const difMes=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+(m2-m1)};
+const PARC_PADRAO={impgov:{de:'2026-06',parcTotal:8}};
+function parcDe(x,m){const f=x.parcTotal?x:(x.fixa&&S.cfg.fixas.find(z=>z.id===x.fixa));if(!f||!f.parcTotal||!f.de)return null;
+  const n=difMes(f.de,m)+1;return{n,total:f.parcTotal,faltam:f.parcTotal-n}}
+function parcTag(x,m){const p=parcDe(x,m);if(!p||p.n<1)return '';
+  return `<span class="tag parc">parcela ${p.n} de ${p.total}</span><span class="falta">${p.faltam>0?`faltam ${p.faltam}`:'última'}</span>`}
 const catDe=x=>x.cat||CAT_PADRAO[x.fixa||x.id]||(x.tipo==='entra'?'Outras entradas':'Outros gastos');
 
 const S={user:null,cfg:null,meses:{},mes:mesAtual,aba:'mes',filtro:'tudo',ed:null};
@@ -152,13 +159,13 @@ function salvar(path,d){
 }
 const salvarCfg=()=>salvar('cfg',S.cfg);
 const salvarMes=m=>salvar('meses/'+m,S.meses[m]);
-function migrar(){ // dá categoria a quem ainda não tem
-  let mud=false;for(const f of S.cfg.fixas)if(!f.cat){f.cat=catDe(f);mud=true}if(mud)salvarCfg();
+function migrar(){ // dá categoria e parcelas a quem ainda não tem
+  let mud=false;for(const f of S.cfg.fixas){if(!f.cat){f.cat=catDe(f);mud=true}const pp=PARC_PADRAO[f.id];if(pp&&!f.parcTotal){Object.assign(f,pp,{ate:somaMes(pp.de,pp.parcTotal-1)});mud=true}}if(mud)salvarCfg();
   for(const[k,mm]of Object.entries(S.meses)){let m2=false;for(const i of mm.itens)if(!i.cat){i.cat=catDe(i);m2=true}if(m2)salvarMes(k)}
 }
 
 /* ---------- contas fixas -> mês ---------- */
-function fixaValeNoMes(f,m){if(f.ativo===false)return false;if(f.de&&m<f.de)return false;if(f.ate&&m>f.ate)return false;return true}
+function fixaValeNoMes(f,m){if(f.ativo===false)return false;if(f.parcTotal&&f.de){const n=difMes(f.de,m)+1;return n>=1&&n<=f.parcTotal}if(f.de&&m<f.de)return false;if(f.ate&&m>f.ate)return false;return true}
 function itemDaFixa(f){return {id:uid(),fixa:f.id,nome:f.nome,tipo:f.tipo,onde:f.onde,cat:catDe(f),valor:f.valor,dia:f.dia||1,espera:f.espera||null,feito:false}}
 function criarMes(m){S.meses[m]={itens:(S.cfg.fixas||[]).filter(f=>fixaValeNoMes(f,m)).map(itemDaFixa),criado:new Date().toISOString()};salvarMes(m)}
 function completarMes(m){
@@ -209,7 +216,7 @@ function coluna(cat,its,mm,tipo){
   for(const i of its){
     let espera='';if(i.espera&&!i.feito){const cli=mm.itens.find(x=>x.fixa===i.espera);if(cli&&!cli.feito)espera=`<span class="tag esp">espera ${esc(cli.nome.replace(/\s*\(.*\)/,''))}</span>`}
     h+=`<div class="row ${i.feito?'done':''}"><button class="alca" data-drag="${i.id}" data-modo="mes" aria-label="Arrastar ${esc(i.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="chk ${i.feito?'on':''}" data-chk="${i.id}" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"></button>
-      <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${espera}</span></span>
+      <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${parcTag(i,S.mes)}${espera}</span></span>
       <span class="val">${fmt(i.valor)}</span><span class="pen">✎</span></button></div>`;
   }
   return h+`<button class="addrow" data-novo="${tipo}" data-cat="${esc(cat)}">+ adicionar em ${esc(cat)}</button></div>`;
@@ -220,7 +227,7 @@ function telaFixas(){
     const g=agrupar(fx.filter(f=>f.ativo!==false),tipo);const tot=fx.filter(f=>f.tipo===tipo&&f.ativo!==false).reduce((s,f)=>s+(+f.valor||0),0);
     h+=`<div class="lado"><h2>${tit}</h2><span>${brl(tot)} por mês</span></div><div class="grid">`;
     h+=g.map(([c,its])=>`<div class="col" data-dropcat="${esc(c)}" data-tipo="${tipo}"><h3><span class="t">${esc(c)}</span><span class="v">${brl(its.reduce((s,f)=>s+(+f.valor||0),0))}</span></h3>`+
-      its.sort((a,b)=>(a.dia||1)-(b.dia||1)).map(f=>`<div class="row"><button class="alca" data-drag="${f.id}" data-modo="fixa" aria-label="Arrastar ${esc(f.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="ed" data-edfx="${f.id}"><span class="nm"><div>${esc(f.nome)}</div><span class="meta"><span>dia ${f.dia||1}</span><span class="tag ${f.onde==='empresa'?'emp':'pes'}">${f.onde==='empresa'?'Empresa':'Pessoal'}</span>${f.ate?`<span>até ${nomeMes(f.ate)}</span>`:''}</span></span><span class="val">${fmt(f.valor)}</span><span class="pen">✎</span></button></div>`).join('')+
+      its.sort((a,b)=>(a.dia||1)-(b.dia||1)).map(f=>`<div class="row"><button class="alca" data-drag="${f.id}" data-modo="fixa" aria-label="Arrastar ${esc(f.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="ed" data-edfx="${f.id}"><span class="nm"><div>${esc(f.nome)}</div><span class="meta"><span>dia ${f.dia||1}</span><span class="tag ${f.onde==='empresa'?'emp':'pes'}">${f.onde==='empresa'?'Empresa':'Pessoal'}</span>${f.parcTotal?parcTag(f,S.mes)||`<span class="falta">${difMes(S.mes,f.de)>0?'começa em '+nomeMes(f.de):'terminou'}</span>`:f.ate?`<span>até ${nomeMes(f.ate)}</span>`:''}</span></span><span class="val">${fmt(f.valor)}</span><span class="pen">✎</span></button></div>`).join('')+
       `<button class="addrow" data-novofx="${tipo}" data-cat="${esc(c)}">+ adicionar em ${esc(c)}</button></div>`).join('');
     h+=`<div class="col"><button class="addrow" style="border-top:0" data-novofx="${tipo}">+ ${tipo==='entra'?'Nova entrada fixa':'Novo gasto fixo'} em outra categoria</button></div></div>`;
   }
@@ -252,7 +259,8 @@ function renderModal(){
     <div class="fld"><label for="f-cat">Categoria</label><input id="f-cat" name="cat" list="lcats" value="${esc(cat)}" placeholder="Escolha ou escreva uma nova" required><datalist id="lcats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
     <div class="fld"><label>De quem é</label><div class="seg"><input type="radio" name="onde" id="o-p" value="pessoal" ${x.onde!=='empresa'?'checked':''}><label for="o-p">Pessoal</label><input type="radio" name="onde" id="o-e" value="empresa" ${x.onde==='empresa'?'checked':''}><label for="o-e">Empresa</label></div></div>
     ${tipo==='sai'?`<div class="fld"><label for="f-esp">Só pago depois que este cliente pagar</label><select id="f-esp" name="espera"><option value="">Não depende de ninguém</option>${clientes.map(c=>`<option value="${c.id}" ${x.espera===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>`:''}
-    ${fixa?`<div class="fld"><label for="f-ate">Última parcela (deixe vazio se não acaba)</label><input id="f-ate" type="month" name="ate" value="${x.ate||''}"></div>`:''}
+    ${fixa||!e.id||x.fixa?(()=>{const pc=e.id?parcDe(x,S.mes):null;return `<div class="two"><div class="fld"><label for="f-pn">Parcela de ${nomeMes(S.mes)}</label><input id="f-pn" name="pn" inputmode="numeric" placeholder="ex.: 3" value="${pc?pc.n:''}"></div>
+    <div class="fld"><label for="f-pt">Total de parcelas</label><input id="f-pt" name="pt" inputmode="numeric" placeholder="ex.: 10" value="${pc?pc.total:''}"></div></div><p class="note" style="margin-top:-6px">Deixe em branco se não é parcelado. Depois da última parcela, a conta some sozinha.</p>`})():''}
     ${!fixa&&!e.id?`<label class="ck"><input type="checkbox" name="repetir"> Repetir todo mês (vira conta fixa)</label>`:''}
     ${temFixa?`<label class="ck"><input type="checkbox" name="propagar" checked> Usar estas mudanças nos próximos meses também</label>`:''}
     ${e.del?`<div class="col" style="padding:12px 14px;margin-bottom:12px;border-color:#f3c9c1;background:var(--acc-soft)"><b>Excluir “${esc(x.nome)}”?</b><div class="acts" style="justify-content:flex-start">${fixa?`<button type="button" class="btn dang" data-act="del-fixa">Excluir das contas fixas</button>`:temFixa?`<button type="button" class="btn dang" data-act="del-mes">Só de ${nomeMes(S.mes)}</button><button type="button" class="btn dang" data-act="del-tudo">Deste mês e dos próximos</button>`:`<button type="button" class="btn dang" data-act="del-mes">Excluir</button>`}<button type="button" class="btn" data-act="del-nao">Não excluir</button></div></div>`:''}
@@ -264,15 +272,20 @@ function salvarEd(o){
   const e=S.ed;const fixa=e.modo==='fixa';
   const valor=num(o.valor);if(valor===null){toast('Esse valor não é um número.');return}
   const d={nome:o.nome.trim(),valor,dia:Math.min(31,Math.max(1,parseInt(o.dia)||1)),cat:o.cat.trim()||(e.tipo==='entra'?'Outras entradas':'Outros gastos'),onde:o.onde,espera:o.espera||null};
+  const pn=parseInt(o.pn),pt=parseInt(o.pt);let parc=null;
+  if(o.pn||o.pt){if(!(pn>=1&&pt>=1&&pn<=pt)){toast('Confira as parcelas: a parcela do mês precisa ser entre 1 e o total.');return}
+    const de=somaMes(S.mes,-(pn-1));parc={parcTotal:pt,de,ate:somaMes(de,pt-1)}}
+  const semParc={parcTotal:null,ate:null};
   if(fixa){
-    if(e.id)Object.assign(S.cfg.fixas.find(f=>f.id===e.id),d,{ate:o.ate||null});
-    else S.cfg.fixas.push({id:'f'+uid(),tipo:e.tipo,...d,ate:o.ate||null});
+    if(e.id){const f=S.cfg.fixas.find(f=>f.id===e.id);Object.assign(f,d,parc||semParc);if(!parc&&f.parcTotal===null)delete f.de}
+    else S.cfg.fixas.push({id:'f'+uid(),tipo:e.tipo,...d,...(parc||{})});
     salvarCfg();toast('Conta fixa salva. Vale para os próximos meses.');
   }else{
     const mm=S.meses[S.mes];
     if(e.id){const i=mm.itens.find(x=>x.id===e.id);Object.assign(i,d);
-      if(o.propagar&&i.fixa){const f=S.cfg.fixas.find(x=>x.id===i.fixa);if(f){Object.assign(f,d);salvarCfg()}}}
-    else{let fx=null;if(o.repetir){fx='f'+uid();S.cfg.fixas.push({id:fx,tipo:e.tipo,...d,de:S.mes});salvarCfg()}
+      const f=i.fixa&&S.cfg.fixas.find(x=>x.id===i.fixa);
+      if(f&&(o.propagar||parc||f.parcTotal)){if(o.propagar)Object.assign(f,d);if(parc)Object.assign(f,parc);else if(f.parcTotal&&!o.pn&&!o.pt){f.parcTotal=null;f.ate=null}salvarCfg()}}
+    else{let fx=null;if(o.repetir||parc){fx='f'+uid();S.cfg.fixas.push({id:fx,tipo:e.tipo,...d,de:S.mes,...(parc||{})});salvarCfg()}
       mm.itens.push({id:uid(),fixa:fx,tipo:e.tipo,...d,feito:false})}
     salvarMes(S.mes);toast('Salvo.');
   }
