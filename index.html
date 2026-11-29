@@ -53,12 +53,17 @@ h1{font:800 22px var(--disp);margin:0;letter-spacing:-.01em}
 .ed{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 4px;margin:-2px -4px;border-radius:8px;cursor:pointer;text-align:left}
 .ed:hover{background:var(--soft)}
 .ed .nm{flex:1;min-width:0}
-.ed .nm div{font-weight:500;overflow-wrap:anywhere;line-height:1.3}
+.ed .nm div{font-weight:500;overflow-wrap:break-word;hyphens:auto;line-height:1.3}
 .done .ed .nm div{color:var(--ink3);text-decoration:line-through;text-decoration-color:#bbb}
 .meta{font-size:12px;color:var(--ink3);display:flex;gap:6px;flex-wrap:wrap;margin-top:1px}
 .tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--ink2);font-weight:600}
 .tag.emp{background:#efeafb;color:#5a3fb3}.tag.pes{background:#e5eefa;color:#245fb0}
 .tag.parc{background:#fdeee0;color:#9a4a00}.falta{font-size:12px;color:#9a4a00;font-weight:600}
+.cartao{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 11px var(--body);letter-spacing:-.02em}
+.cartao.nubank{background:#820AD1}.cartao.caixa{background:#005CA9}.cartao.outro{background:#555}
+.tag.cc{color:#fff}.tag.cc.nubank{background:#820AD1}.tag.cc.caixa{background:#005CA9}.tag.cc.outro{background:#555}
+.nocartao .ed .val{color:var(--ink3);font-weight:500}
+.dentro{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.35}
 .tag.esp{background:var(--warn-soft);color:var(--warn)}
 .ed .val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ed .pen{color:var(--ink3);font-size:13px;opacity:0;transition:.15s}
@@ -141,6 +146,13 @@ function parcDe(x,m){const f=x.parcTotal?x:(x.fixa&&S.cfg.fixas.find(z=>z.id===x
   const n=difMes(f.de,m)+1;return{n,total:f.parcTotal,faltam:f.parcTotal-n}}
 function parcTag(x,m){const p=parcDe(x,m);if(!p||p.n<1)return '';
   return `<span class="tag parc">parcela ${p.n} de ${p.total}</span><span class="falta">${p.faltam>0?`faltam ${p.faltam}`:'última'}</span>`}
+function cartoes(){ // os cartões são as contas da categoria Cartões
+  const vist=new Map();for(const f of S.cfg.fixas)if(f.tipo==='sai'&&catDe(f)==='Cartões')vist.set(f.id,f.nome);
+  const mm=S.meses[S.mes];if(mm)for(const i of mm.itens)if(i.tipo==='sai'&&catDe(i)==='Cartões'&&i.fixa&&!vist.has(i.fixa))vist.set(i.fixa,i.nome);
+  return [...vist].map(([id,nome])=>({id,nome,curto:nome.replace(/^Fatura\s*(do\s*)?(cartão\s*)?/i,'').replace(/\s*\(.*\)/,'').trim()||nome}));
+}
+const corCartao=id=>/nubank|^nu/i.test(id)?'nubank':/caixa/i.test(id)?'caixa':'outro';
+const conta=x=>x.cartao?0:(+x.valor||0);
 const catDe=x=>x.cat||CAT_PADRAO[x.fixa||x.id]||(x.tipo==='entra'?'Outras entradas':'Outros gastos');
 
 const S={user:null,cfg:null,meses:{},mes:mesAtual,aba:'mes',filtro:'tudo',ed:null};
@@ -166,7 +178,7 @@ function migrar(){ // dá categoria e parcelas a quem ainda não tem
 
 /* ---------- contas fixas -> mês ---------- */
 function fixaValeNoMes(f,m){if(f.ativo===false)return false;if(f.parcTotal&&f.de){const n=difMes(f.de,m)+1;return n>=1&&n<=f.parcTotal}if(f.de&&m<f.de)return false;if(f.ate&&m>f.ate)return false;return true}
-function itemDaFixa(f){return {id:uid(),fixa:f.id,nome:f.nome,tipo:f.tipo,onde:f.onde,cat:catDe(f),valor:f.valor,dia:f.dia||1,espera:f.espera||null,feito:false}}
+function itemDaFixa(f){return {id:uid(),fixa:f.id,nome:f.nome,tipo:f.tipo,onde:f.onde,cat:catDe(f),valor:f.valor,dia:f.dia||1,espera:f.espera||null,cartao:f.cartao||null,feito:false}}
 function criarMes(m){S.meses[m]={itens:(S.cfg.fixas||[]).filter(f=>fixaValeNoMes(f,m)).map(itemDaFixa),criado:new Date().toISOString()};salvarMes(m)}
 function completarMes(m){
   const mm=S.meses[m];let n=0;
@@ -185,7 +197,7 @@ function render(){
   $('#app').innerHTML=h;renderModal();
 }
 function totais(itens){const t={ent:0,sai:0,entOk:0,saiOk:0};
-  for(const i of itens){const v=+i.valor||0;if(i.tipo==='entra'){t.ent+=v;if(i.feito)t.entOk+=v}else{t.sai+=v;if(i.feito)t.saiOk+=v}}return t}
+  for(const i of itens){if(i.cartao)continue;const v=+i.valor||0;if(i.tipo==='entra'){t.ent+=v;if(i.feito)t.entOk+=v}else{t.sai+=v;if(i.feito)t.saiOk+=v}}return t}
 function agrupar(itens,tipo){
   const g={};for(const i of itens.filter(x=>x.tipo===tipo)){const c=catDe(i);(g[c]=g[c]||[]).push(i)}
   const ordem=CATS[tipo];return Object.keys(g).sort((a,b)=>{const ia=ordem.indexOf(a),ib=ordem.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)}).map(c=>[c,g[c]]);
@@ -206,17 +218,21 @@ function telaMes(){
     h+=`<div class="col"><button class="addrow" style="border-top:0" data-novo="${tipo}">+ ${tipo==='entra'?'Nova entrada':'Novo gasto'} em outra categoria</button></div></div>`;
   }
   h+=`<div class="bar"><button class="btn" data-act="completar">Puxar contas fixas que faltam</button></div>
-  <p class="note">Quadrado = já entrou ou já paguei. Segure o ⋮⋮ e arraste para mudar de categoria. Toque no nome de qualquer conta para mudar valor, nome, dia, categoria ou excluir.</p>`;
+  <p class="note">Quadrado = já entrou ou já paguei. Etiqueta roxa ou azul = vem na fatura do cartão (não soma de novo). Segure o ⋮⋮ e arraste para mudar de categoria. Toque no nome de qualquer conta para mudar valor, nome, dia, categoria ou excluir.</p>`;
   return h;
 }
 function coluna(cat,its,mm,tipo){
-  its=its.slice().sort((a,b)=>(a.feito-b.feito)||(a.dia||1)-(b.dia||1)||a.nome.localeCompare(b.nome));
-  const tot=its.reduce((s,i)=>s+(+i.valor||0),0),ok=its.filter(i=>i.feito).length;
-  let h=`<div class="col ${ok===its.length?'ok':''}" data-dropcat="${esc(cat)}" data-tipo="${tipo}"><h3><span class="t">${esc(cat)}</span><span class="v">${brl(tot)}</span></h3><div class="prog">${ok} de ${its.length} ${tipo==='entra'?'recebidas':'pagas'}</div>`;
+  its=its.slice().sort((a,b)=>(!!a.cartao-!!b.cartao)||(a.feito-b.feito)||(a.dia||1)-(b.dia||1)||a.nome.localeCompare(b.nome));
+  const cnt=its.filter(i=>!i.cartao);const tot=cnt.reduce((s,i)=>s+(+i.valor||0),0),ok=cnt.filter(i=>i.feito).length;
+  const noCartao=its.filter(i=>i.cartao).reduce((s,i)=>s+(+i.valor||0),0);
+  let h=`<div class="col ${cnt.length&&ok===cnt.length?'ok':''}" data-dropcat="${esc(cat)}" data-tipo="${tipo}"><h3><span class="t">${esc(cat)}</span><span class="v">${brl(tot)}</span></h3><div class="prog">${cnt.length?`${ok} de ${cnt.length} ${tipo==='entra'?'recebidas':'pagas'}`:'tudo no cartão'}${noCartao?` · ${brl(noCartao)} vem na fatura do cartão`:''}</div>`;
+  const cs=cartoes();
   for(const i of its){
     let espera='';if(i.espera&&!i.feito){const cli=mm.itens.find(x=>x.fixa===i.espera);if(cli&&!cli.feito)espera=`<span class="tag esp">espera ${esc(cli.nome.replace(/\s*\(.*\)/,''))}</span>`}
-    h+=`<div class="row ${i.feito?'done':''}"><button class="alca" data-drag="${i.id}" data-modo="mes" aria-label="Arrastar ${esc(i.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="chk ${i.feito?'on':''}" data-chk="${i.id}" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"></button>
-      <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${parcTag(i,S.mes)}${espera}</span></span>
+    const cc=i.cartao&&cs.find(c=>c.id===i.cartao);
+    let dentro='';if(catDe(i)==='Cartões'&&i.fixa){const ds=mm.itens.filter(x=>x.cartao===i.fixa);if(ds.length){const sd=ds.reduce((s,x)=>s+(+x.valor||0),0);dentro=`<div class="dentro">dentro: ${ds.map(x=>esc(x.nome.replace(/\s*\(.*\)/,''))).join(', ')} · ${brl(sd)}<br>resto da fatura: ${brl((+i.valor||0)-sd)}</div>`}}
+    h+=`<div class="row ${i.feito?'done':''} ${i.cartao?'nocartao':''}"><button class="alca" data-drag="${i.id}" data-modo="mes" aria-label="Arrastar ${esc(i.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button>${i.cartao?`<span class="cartao ${corCartao(i.cartao)}" title="Pago no ${esc(cc?cc.nome:'cartão')}">${{nubank:'Nu',caixa:'CX'}[corCartao(i.cartao)]||esc((cc?cc.curto:'C').slice(0,2))}</span>`:`<button class="chk ${i.feito?'on':''}" data-chk="${i.id}" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"></button>`}
+      <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${i.cartao?`<span class="tag cc ${corCartao(i.cartao)}">no ${esc(cc?cc.curto:'cartão')}</span>`:''}${parcTag(i,S.mes)}${espera}</span>${dentro}</span>
       <span class="val">${fmt(i.valor)}</span><span class="pen">✎</span></button></div>`;
   }
   return h+`<button class="addrow" data-novo="${tipo}" data-cat="${esc(cat)}">+ adicionar em ${esc(cat)}</button></div>`;
@@ -224,10 +240,10 @@ function coluna(cat,its,mm,tipo){
 function telaFixas(){
   const fx=S.cfg.fixas||[];let h=`<p class="note">Este é o molde dos meses: todo mês novo já começa com estas contas. Mudar aqui não mexe nos meses já abertos (para eles, use “Puxar contas fixas que faltam” ou edite direto no mês).</p>`;
   for(const[tipo,tit]of[['entra','Entradas fixas'],['sai','Gastos fixos']]){
-    const g=agrupar(fx.filter(f=>f.ativo!==false),tipo);const tot=fx.filter(f=>f.tipo===tipo&&f.ativo!==false).reduce((s,f)=>s+(+f.valor||0),0);
+    const g=agrupar(fx.filter(f=>f.ativo!==false),tipo);const tot=fx.filter(f=>f.tipo===tipo&&f.ativo!==false).reduce((s,f)=>s+conta(f),0);
     h+=`<div class="lado"><h2>${tit}</h2><span>${brl(tot)} por mês</span></div><div class="grid">`;
-    h+=g.map(([c,its])=>`<div class="col" data-dropcat="${esc(c)}" data-tipo="${tipo}"><h3><span class="t">${esc(c)}</span><span class="v">${brl(its.reduce((s,f)=>s+(+f.valor||0),0))}</span></h3>`+
-      its.sort((a,b)=>(a.dia||1)-(b.dia||1)).map(f=>`<div class="row"><button class="alca" data-drag="${f.id}" data-modo="fixa" aria-label="Arrastar ${esc(f.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="ed" data-edfx="${f.id}"><span class="nm"><div>${esc(f.nome)}</div><span class="meta"><span>dia ${f.dia||1}</span><span class="tag ${f.onde==='empresa'?'emp':'pes'}">${f.onde==='empresa'?'Empresa':'Pessoal'}</span>${f.parcTotal?parcTag(f,S.mes)||`<span class="falta">${difMes(S.mes,f.de)>0?'começa em '+nomeMes(f.de):'terminou'}</span>`:f.ate?`<span>até ${nomeMes(f.ate)}</span>`:''}</span></span><span class="val">${fmt(f.valor)}</span><span class="pen">✎</span></button></div>`).join('')+
+    h+=g.map(([c,its])=>`<div class="col" data-dropcat="${esc(c)}" data-tipo="${tipo}"><h3><span class="t">${esc(c)}</span><span class="v">${brl(its.reduce((s,f)=>s+conta(f),0))}</span></h3>`+
+      its.sort((a,b)=>(a.dia||1)-(b.dia||1)).map(f=>`<div class="row"><button class="alca" data-drag="${f.id}" data-modo="fixa" aria-label="Arrastar ${esc(f.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button><button class="ed" data-edfx="${f.id}"><span class="nm"><div>${esc(f.nome)}</div><span class="meta"><span>dia ${f.dia||1}</span><span class="tag ${f.onde==='empresa'?'emp':'pes'}">${f.onde==='empresa'?'Empresa':'Pessoal'}</span>${f.cartao?`<span class="tag cc ${corCartao(f.cartao)}">no ${esc((cartoes().find(c=>c.id===f.cartao)||{curto:'cartão'}).curto)}</span>`:''}${f.parcTotal?parcTag(f,S.mes)||`<span class="falta">${difMes(S.mes,f.de)>0?'começa em '+nomeMes(f.de):'terminou'}</span>`:f.ate?`<span>até ${nomeMes(f.ate)}</span>`:''}</span></span><span class="val">${fmt(f.valor)}</span><span class="pen">✎</span></button></div>`).join('')+
       `<button class="addrow" data-novofx="${tipo}" data-cat="${esc(c)}">+ adicionar em ${esc(c)}</button></div>`).join('');
     h+=`<div class="col"><button class="addrow" style="border-top:0" data-novofx="${tipo}">+ ${tipo==='entra'?'Nova entrada fixa':'Novo gasto fixo'} em outra categoria</button></div></div>`;
   }
@@ -258,6 +274,7 @@ function renderModal(){
     <div class="fld"><label for="f-dia">Dia do mês</label><input id="f-dia" name="dia" inputmode="numeric" value="${x.dia||1}"></div></div>
     <div class="fld"><label for="f-cat">Categoria</label><input id="f-cat" name="cat" list="lcats" value="${esc(cat)}" placeholder="Escolha ou escreva uma nova" required><datalist id="lcats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
     <div class="fld"><label>De quem é</label><div class="seg"><input type="radio" name="onde" id="o-p" value="pessoal" ${x.onde!=='empresa'?'checked':''}><label for="o-p">Pessoal</label><input type="radio" name="onde" id="o-e" value="empresa" ${x.onde==='empresa'?'checked':''}><label for="o-e">Empresa</label></div></div>
+    ${tipo==='sai'&&cat!=='Cartões'?`<div class="fld"><label for="f-cc">Pago com</label><select id="f-cc" name="cartao"><option value="">Conta (Pix, boleto, débito)</option>${cartoes().map(c=>`<option value="${c.id}" ${x.cartao===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>`:''}
     ${tipo==='sai'?`<div class="fld"><label for="f-esp">Só pago depois que este cliente pagar</label><select id="f-esp" name="espera"><option value="">Não depende de ninguém</option>${clientes.map(c=>`<option value="${c.id}" ${x.espera===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>`:''}
     ${fixa||!e.id||x.fixa?(()=>{const pc=e.id?parcDe(x,S.mes):null;return `<div class="two"><div class="fld"><label for="f-pn">Parcela de ${nomeMes(S.mes)}</label><input id="f-pn" name="pn" inputmode="numeric" placeholder="ex.: 3" value="${pc?pc.n:''}"></div>
     <div class="fld"><label for="f-pt">Total de parcelas</label><input id="f-pt" name="pt" inputmode="numeric" placeholder="ex.: 10" value="${pc?pc.total:''}"></div></div><p class="note" style="margin-top:-6px">Deixe em branco se não é parcelado. Depois da última parcela, a conta some sozinha.</p>`})():''}
@@ -271,7 +288,7 @@ function renderModal(){
 function salvarEd(o){
   const e=S.ed;const fixa=e.modo==='fixa';
   const valor=num(o.valor);if(valor===null){toast('Esse valor não é um número.');return}
-  const d={nome:o.nome.trim(),valor,dia:Math.min(31,Math.max(1,parseInt(o.dia)||1)),cat:o.cat.trim()||(e.tipo==='entra'?'Outras entradas':'Outros gastos'),onde:o.onde,espera:o.espera||null};
+  const d={nome:o.nome.trim(),valor,dia:Math.min(31,Math.max(1,parseInt(o.dia)||1)),cat:o.cat.trim()||(e.tipo==='entra'?'Outras entradas':'Outros gastos'),onde:o.onde,espera:o.espera||null,cartao:o.cartao||null};
   const pn=parseInt(o.pn),pt=parseInt(o.pt);let parc=null;
   if(o.pn||o.pt){if(!(pn>=1&&pt>=1&&pn<=pt)){toast('Confira as parcelas: a parcela do mês precisa ser entre 1 e o total.');return}
     const de=somaMes(S.mes,-(pn-1));parc={parcTotal:pt,de,ate:somaMes(de,pt-1)}}
