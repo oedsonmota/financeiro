@@ -232,7 +232,7 @@ function coluna(cat,its,mm,tipo){
     const cc=i.cartao&&cs.find(c=>c.id===i.cartao);
     let dentro='';if(catDe(i)==='Cartões'&&i.fixa){const ds=mm.itens.filter(x=>x.cartao===i.fixa);if(ds.length){const sd=ds.reduce((s,x)=>s+(+x.valor||0),0);dentro=`<div class="dentro">dentro: ${ds.map(x=>esc(x.nome.replace(/\s*\(.*\)/,''))).join(', ')} · ${brl(sd)}<br>resto da fatura: ${brl((+i.valor||0)-sd)}</div>`}}
     h+=`<div class="row ${i.feito?'done':''} ${i.cartao?'nocartao':''}"><button class="alca" data-drag="${i.id}" data-modo="mes" aria-label="Arrastar ${esc(i.nome)} para outra categoria" title="Segure e arraste para outra categoria">⋮⋮</button>${i.cartao?`<span class="cartao ${corCartao(i.cartao)}" title="Pago no ${esc(cc?cc.nome:'cartão')}">${{nubank:'Nu',caixa:'CX'}[corCartao(i.cartao)]||esc((cc?cc.curto:'C').slice(0,2))}</span>`:`<button class="chk ${i.feito?'on':''}" data-chk="${i.id}" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"></button>`}
-      <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${i.cartao?`<span class="tag cc ${corCartao(i.cartao)}">no ${esc(cc?cc.curto:'cartão')}</span>`:''}${parcTag(i,S.mes)}${espera}</span>${dentro}</span>
+      <button class="ed" data-ed="${i.id}" aria-label="Editar ${esc(i.nome)}"><span class="nm"><div>${esc(i.nome)}</div><span class="meta"><span>dia ${i.dia||1}</span><span class="tag ${i.onde==='empresa'?'emp':'pes'}">${i.onde==='empresa'?'Empresa':'Pessoal'}</span>${i.cartao?`<span class="tag cc ${corCartao(i.cartao)}">no ${esc(cc?cc.curto:'cartão')}</span>`:''}${parcTag(i,S.mes)||(()=>{const f=i.fixa&&S.cfg.fixas.find(z=>z.id===i.fixa);return f&&f.ate&&!f.parcTotal?`<span class="falta">${f.ate===S.mes?'último mês':'até '+nomeMes(f.ate)}</span>`:''})()}${espera}</span>${dentro}</span>
       <span class="val">${fmt(i.valor)}</span><span class="pen">✎</span></button></div>`;
   }
   return h+`<button class="addrow" data-novo="${tipo}" data-cat="${esc(cat)}">+ adicionar em ${esc(cat)}</button></div>`;
@@ -278,6 +278,8 @@ function renderModal(){
     ${tipo==='sai'?`<div class="fld"><label for="f-esp">Só pago depois que este cliente pagar</label><select id="f-esp" name="espera"><option value="">Não depende de ninguém</option>${clientes.map(c=>`<option value="${c.id}" ${x.espera===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>`:''}
     ${fixa||!e.id||x.fixa?(()=>{const pc=e.id?parcDe(x,S.mes):null;return `<div class="two"><div class="fld"><label for="f-pn">Parcela de ${nomeMes(S.mes)}</label><input id="f-pn" name="pn" inputmode="numeric" placeholder="ex.: 3" value="${pc?pc.n:''}"></div>
     <div class="fld"><label for="f-pt">Total de parcelas</label><input id="f-pt" name="pt" inputmode="numeric" placeholder="ex.: 10" value="${pc?pc.total:''}"></div></div><p class="note" style="margin-top:-6px">Deixe em branco se não é parcelado. Depois da última parcela, a conta some sozinha.</p>`})():''}
+    ${(()=>{const f=fixa?x:(x.fixa&&S.cfg.fixas.find(z=>z.id===x.fixa));if(e.id&&!f)return '';const fim=f&&!f.parcTotal?(f.ate||''):'';
+      return `<div class="fld"><label for="f-fim">Último mês desta conta (deixe vazio se não tem fim)</label><input id="f-fim" type="month" name="fim" value="${fim}"></div>`})()}
     ${!fixa&&!e.id?`<label class="ck"><input type="checkbox" name="repetir"> Repetir todo mês (vira conta fixa)</label>`:''}
     ${temFixa?`<label class="ck"><input type="checkbox" name="propagar" checked> Usar estas mudanças nos próximos meses também</label>`:''}
     ${e.del?`<div class="col" style="padding:12px 14px;margin-bottom:12px;border-color:#f3c9c1;background:var(--acc-soft)"><b>Excluir “${esc(x.nome)}”?</b><div class="acts" style="justify-content:flex-start">${fixa?`<button type="button" class="btn dang" data-act="del-fixa">Excluir das contas fixas</button>`:temFixa?`<button type="button" class="btn dang" data-act="del-mes">Só de ${nomeMes(S.mes)}</button><button type="button" class="btn dang" data-act="del-tudo">Deste mês e dos próximos</button>`:`<button type="button" class="btn dang" data-act="del-mes">Excluir</button>`}<button type="button" class="btn" data-act="del-nao">Não excluir</button></div></div>`:''}
@@ -292,7 +294,7 @@ function salvarEd(o){
   const pn=parseInt(o.pn),pt=parseInt(o.pt);let parc=null;
   if(o.pn||o.pt){if(!(pn>=1&&pt>=1&&pn<=pt)){toast('Confira as parcelas: a parcela do mês precisa ser entre 1 e o total.');return}
     const de=somaMes(S.mes,-(pn-1));parc={parcTotal:pt,de,ate:somaMes(de,pt-1)}}
-  const semParc={parcTotal:null,ate:null};
+  const temFim='fim' in o;const semParc={parcTotal:null,ate:o.fim||null};
   if(fixa){
     if(e.id){const f=S.cfg.fixas.find(f=>f.id===e.id);Object.assign(f,d,parc||semParc);if(!parc&&f.parcTotal===null)delete f.de}
     else S.cfg.fixas.push({id:'f'+uid(),tipo:e.tipo,...d,...(parc||{})});
@@ -301,8 +303,8 @@ function salvarEd(o){
     const mm=S.meses[S.mes];
     if(e.id){const i=mm.itens.find(x=>x.id===e.id);Object.assign(i,d);
       const f=i.fixa&&S.cfg.fixas.find(x=>x.id===i.fixa);
-      if(f&&(o.propagar||parc||f.parcTotal)){if(o.propagar)Object.assign(f,d);if(parc)Object.assign(f,parc);else if(f.parcTotal&&!o.pn&&!o.pt){f.parcTotal=null;f.ate=null}salvarCfg()}}
-    else{let fx=null;if(o.repetir||parc){fx='f'+uid();S.cfg.fixas.push({id:fx,tipo:e.tipo,...d,de:S.mes,...(parc||{})});salvarCfg()}
+      if(f){if(o.propagar)Object.assign(f,d);if(parc)Object.assign(f,parc);else if(f.parcTotal&&!o.pn&&!o.pt){f.parcTotal=null;f.ate=null}if(!parc&&!f.parcTotal&&temFim)f.ate=o.fim||null;salvarCfg()}}
+    else{let fx=null;if(o.repetir||parc||o.fim){fx='f'+uid();S.cfg.fixas.push({id:fx,tipo:e.tipo,...d,de:S.mes,...(parc||{ate:o.fim||null})});salvarCfg()}
       mm.itens.push({id:uid(),fixa:fx,tipo:e.tipo,...d,feito:false})}
     salvarMes(S.mes);toast('Salvo.');
   }
